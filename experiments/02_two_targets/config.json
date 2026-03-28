@@ -1,0 +1,23 @@
+{
+  "title": "Two-target resolution",
+  "cases": [
+    {"name": "lateral_0p8mm", "scene": {"targets": [
+      {"x_m": -0.0004, "radius_m": 0.00028}, {"x_m": 0.0004, "radius_m": 0.00028}
+    ]}},
+    {"name": "lateral_1p6mm", "scene": {"targets": [
+      {"x_m": -0.0008, "radius_m": 0.00028}, {"x_m": 0.0008, "radius_m": 0.00028}
+    ]}},
+    {"name": "lateral_3p2mm", "scene": {"targets": [
+      {"x_m": -0.0016, "radius_m": 0.00028}, {"x_m": 0.0016, "radius_m": 0.00028}
+    ]}},
+    {"name": "axial_0p8mm", "scene": {"targets": [
+      {"z_m": 0.0116, "radius_m": 0.00028}, {"z_m": 0.0124, "radius_m": 0.00028}
+    ]}},
+    {"name": "axial_1p6mm", "scene": {"targets": [
+      {"z_m": 0.0112, "radius_m": 0.00028}, {"z_m": 0.0128, "radius_m": 0.00028}
+    ]}},
+    {"name": "axial_2p4mm", "scene": {"targets": [
+      {"z_m": 0.0108, "radius_m": 0.00028}, {"z_m": 0.0132, "radius_m": 0.00028}
+    ]}}
+  ]
+}
