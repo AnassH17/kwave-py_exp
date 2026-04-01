@@ -11,6 +11,7 @@ from .config import Experiment
 from .metrics import localization_metrics
 from .plotting import save_image
 from .reconstruction import reconstruct
+from .resolution import two_target_resolution
 from .simulation import simulate
 from .timing import measure_echo
 
@@ -52,6 +53,8 @@ def run_experiment(experiment: Experiment, output: Path) -> list[dict]:
             report["echo_expected_us"] = echo.expected_s * 1e6
             report["echo_measured_us"] = echo.measured_s * 1e6
             report["echo_error_us"] = echo.error_s * 1e6
+        elif len(case.scene.targets) == 2:
+            report["resolution"] = two_target_resolution(image, case.scene.targets)
         np.savez_compressed(
             case_output / "envelope.npz", envelope=image.envelope, x_m=image.x_m, z_m=image.z_m,
         )
