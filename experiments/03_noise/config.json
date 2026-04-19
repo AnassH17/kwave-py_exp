@@ -1,0 +1,10 @@
+{
+  "title": "RF noise sensitivity",
+  "cases": [
+    {"name": "clean"},
+    {"name": "snr_20db", "snr_db": 20.0, "seed": 2026},
+    {"name": "snr_10db", "snr_db": 10.0, "seed": 2026},
+    {"name": "snr_0db", "snr_db": 0.0, "seed": 2026},
+    {"name": "snr_minus10db", "snr_db": -10.0, "seed": 2026}
+  ]
+}
