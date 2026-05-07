@@ -1,0 +1,9 @@
+{
+  "title": "Aperture and transmit-angle sensitivity",
+  "cases": [
+    {"name": "elements_9", "scene": {"n_elements": 9}},
+    {"name": "elements_17", "scene": {"n_elements": 17}},
+    {"name": "elements_25"},
+    {"name": "angles_3", "angles_deg": [-7.0, 0.0, 7.0]}
+  ]
+}
