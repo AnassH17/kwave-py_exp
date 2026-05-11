@@ -31,3 +31,12 @@ def test_pulse_has_finite_support_and_one_cycle_peak():
 
 def test_broadside_transmit_starts_all_elements_together():
     np.testing.assert_array_equal(Transmit().steering_delays(Scene()), 0.0)
+
+
+def test_opposite_steering_angles_reverse_delay_ramp():
+    scene = Scene()
+    delays = Transmit((-7.0, 0.0, 7.0)).steering_delays(scene)
+    assert np.all(np.diff(delays[0]) < 0)
+    assert np.all(np.diff(delays[2]) > 0)
+    np.testing.assert_allclose(delays[0], delays[2, ::-1], atol=1e-14)
+    np.testing.assert_array_equal(delays.min(axis=1), 0.0)
