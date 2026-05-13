@@ -1,0 +1,10 @@
+{
+  "title": "Simulation grid refinement",
+  "compare_grid_spacing": true,
+  "cases": [
+    {"name": "dx_0p30mm", "scene": {"spacing_m": 0.00030}},
+    {"name": "dx_0p20mm", "scene": {"spacing_m": 0.00020}},
+    {"name": "dx_0p15mm", "scene": {"spacing_m": 0.00015}},
+    {"name": "dx_0p10mm", "scene": {"spacing_m": 0.00010}}
+  ]
+}
