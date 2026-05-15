@@ -23,6 +23,7 @@ class Case:
 class Experiment:
     title: str
     cases: tuple[Case, ...]
+    compare_grid_spacing: bool = False
 
 
 def load_experiment(path: Path) -> Experiment:
@@ -44,4 +45,10 @@ def load_experiment(path: Path) -> Experiment:
         cases.append(Case(name, Scene(**scene_options), Transmit(angles), **options))
     if not cases:
         raise ValueError("An experiment requires at least one case.")
-    return Experiment(raw["title"], tuple(cases))
+    compare = raw.get("compare_grid_spacing", False)
+    if compare:
+        if len(cases) < 2 or any(len(case.scene.targets) != 1 for case in cases):
+            raise ValueError("Grid comparison requires two or more single-target cases.")
+        if len({case.scene.spacing_m for case in cases}) != len(cases):
+            raise ValueError("Grid spacing must be distinct across refinement cases.")
+    return Experiment(raw["title"], tuple(cases), compare_grid_spacing=compare)

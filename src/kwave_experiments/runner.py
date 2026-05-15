@@ -73,9 +73,30 @@ def run_experiment(experiment: Experiment, output: Path) -> list[dict]:
         )
         records.append(report)
 
+    summary = {"experiment": experiment.title, "cases": records}
+    if experiment.compare_grid_spacing:
+        summary["grid_refinement"] = compare_grids(records)
     (output / "summary.json").write_text(
-        json.dumps({"experiment": experiment.title, "cases": records}, indent=2, allow_nan=False)
+        json.dumps(summary, indent=2, allow_nan=False)
         + "\n",
         encoding="utf-8",
     )
     return records
+
+
+def compare_grids(records: list[dict]) -> dict:
+    finest = min(records, key=lambda report: report["grid_spacing_mm"])
+    comparisons = []
+    for report in records:
+        comparisons.append({
+            "case": report["case"],
+            "grid_spacing_mm": report["grid_spacing_mm"],
+            "peak_distance_to_finest_mm": float(np.hypot(
+                report["peak_x_mm"] - finest["peak_x_mm"],
+                report["peak_z_mm"] - finest["peak_z_mm"],
+            )),
+            "echo_time_difference_to_finest_us": (
+                report["echo_measured_us"] - finest["echo_measured_us"]
+            ),
+        })
+    return {"reference_case": finest["case"], "comparisons": comparisons}
