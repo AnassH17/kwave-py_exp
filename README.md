@@ -11,10 +11,11 @@ geometry, and the simulation grid spacing.
 ## Run the experiments
 
 Use Python 3.11 or 3.12. The configured simulation and Zea reconstruction run on
-CPU. Run the following from the repository root.
+CPU. A fresh k-Wave installation may download platform binaries on its first
+import. Run the following from the repository root.
 
 ```bash
-python -m venv .venv
+python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e '.[test]'
 python -m kwave_experiments run experiments/01_point_target/config.json
@@ -61,3 +62,5 @@ Two-target resolution requires a dip of at least 3 dB between peaks matched to
 the known positions on the relevant image cut. B-mode plots are normalized
 per image, and wall times include Zea initialization or compilation where
 applicable.
+
+See the [reference CPU run](RESULTS.md) for measured values from the six experiments.
