@@ -1,4 +1,4 @@
-"""A 2D linear array and impedance targets in a homogeneous background."""
+"""A 2D linear array, circular inclusions, and layered acoustic media."""
 
 from dataclasses import dataclass
 
@@ -11,6 +11,22 @@ class Target:
     z_m: float = 0.012
     radius_m: float = 0.00042
     density_kg_m3: float = 1150.0
+    sound_speed_m_s: float | None = None
+    name: str = "disk"
+
+
+@dataclass(frozen=True)
+class Layer:
+    """Material below a planar or parabolic interface."""
+
+    name: str
+    depth_m: float
+    sound_speed_m_s: float
+    density_kg_m3: float
+    curvature_m_inv: float = 0.0
+
+    def depth_at(self, x_m: np.ndarray | float) -> np.ndarray:
+        return self.depth_m + self.curvature_m_inv * np.square(x_m)
 
 
 @dataclass(frozen=True)
@@ -24,6 +40,7 @@ class Scene:
     center_frequency_hz: float = 1.5e6
     duration_s: float = 34e-6
     cfl: float = 0.22
+    layers: tuple[Layer, ...] = ()
 
     def grid_axes(self) -> tuple[np.ndarray, np.ndarray]:
         """Return x and z axes in metres, with array elements on z = 0."""
@@ -55,19 +72,48 @@ class Scene:
         mask[columns, np.argmin(np.abs(z))] = True
         return mask
 
-    def density_map(self, x: np.ndarray, z: np.ndarray) -> np.ndarray:
-        density = np.full((x.size, z.size), self.background_density_kg_m3)
+    def material_maps(self, x: np.ndarray, z: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Build sound speed and density arrays in k-Wave's (x, z) order."""
+        shape = (x.size, z.size)
+        speed = np.full(shape, self.sound_speed_m_s, dtype=float)
+        density = np.full(shape, self.background_density_kg_m3, dtype=float)
+        if not np.isfinite(density[0, 0]) or density[0, 0] <= 0:
+            raise ValueError("Background density must be finite and positive.")
+
+        previous_depth = np.zeros(x.size)
+        for layer in self.layers:
+            depths = layer.depth_at(x)
+            _validate_material(layer.name, layer.density_kg_m3, layer.sound_speed_m_s)
+            if not np.all((depths > previous_depth) & (depths < z[-1])):
+                raise ValueError(f"Layer interfaces must be ordered within the grid: {layer.name}")
+            below = z[None, :] >= depths[:, None]
+            speed[below] = layer.sound_speed_m_s
+            density[below] = layer.density_kg_m3
+            previous_depth = depths
+
+        # Regions are applied in order. A smaller disk can form the lumen of a wall.
         for target in self.targets:
+            _validate_material(target.name, target.density_kg_m3, target.sound_speed_m_s)
             if (
                 target.radius_m <= 0
-                or target.density_kg_m3 <= 0
                 or abs(target.x_m) + target.radius_m >= x[-1]
                 or target.z_m <= target.radius_m
                 or target.z_m + target.radius_m >= z[-1]
             ):
-                raise ValueError(f"Target must be a positive-density disk inside the grid: {target}")
+                raise ValueError(f"Target must be a positive-radius disk inside the grid: {target}")
             disk = np.hypot(x[:, None] - target.x_m, z[None, :] - target.z_m) <= target.radius_m
             if not disk.any():
                 raise ValueError(f"Target falls between grid points: {target}")
             density[disk] = target.density_kg_m3
-        return density
+            if target.sound_speed_m_s is not None:
+                speed[disk] = target.sound_speed_m_s
+        return speed, density
+
+    def density_map(self, x: np.ndarray, z: np.ndarray) -> np.ndarray:
+        return self.material_maps(x, z)[1]
+
+
+def _validate_material(name: str, density: float, speed: float | None) -> None:
+    values = (density,) if speed is None else (density, speed)
+    if not all(np.isfinite(value) and value > 0 for value in values):
+        raise ValueError(f"Invalid acoustic properties for {name!r}.")
