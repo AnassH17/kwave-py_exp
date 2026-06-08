@@ -52,12 +52,16 @@ def simulate(scene: Scene, transmit: Transmit) -> ChannelData:
 
     x, z = scene.grid_axes()
     sensor_mask = scene.sensor_mask(x, z)
-    density = scene.density_map(x, z)
+    speed, density = scene.material_maps(x, z)
+    maximum_speed = max(float(speed.max()), scene.sound_speed_m_s)
+    homogeneous_speed = np.all(speed == scene.sound_speed_m_s)
     grid, times, dt = time_grid(
-        (x.size, z.size), scene.spacing_m, scene.cfl, scene.sound_speed_m_s, scene.duration_s,
+        (x.size, z.size), scene.spacing_m, scene.cfl, maximum_speed, scene.duration_s,
     )
 
-    target_medium = kWaveMedium(sound_speed=scene.sound_speed_m_s, density=density)
+    target_medium = kWaveMedium(
+        sound_speed=scene.sound_speed_m_s if homogeneous_speed else speed, density=density,
+    )
     background = kWaveMedium(
         sound_speed=scene.sound_speed_m_s, density=scene.background_density_kg_m3
     )
