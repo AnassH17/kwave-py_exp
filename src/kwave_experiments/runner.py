@@ -8,9 +8,10 @@ import numpy as np
 
 from .acquisition import write_acquisition
 from .config import Experiment
+from .interfaces import interface_metrics
 from .metrics import localization_metrics
 from .noise import add_noise
-from .plotting import save_image
+from .plotting import save_image, save_material_maps
 from .reconstruction import reconstruct
 from .resolution import two_target_resolution
 from .simulation import simulate
@@ -52,21 +53,26 @@ def run_experiment(experiment: Experiment, output: Path) -> list[dict]:
             "simulation_seconds": simulation_s,
             "simulation_reused": reused,
             "reconstruction_seconds": reconstruction_s,
-            **localization_metrics(image, case.scene.targets),
         }
-        if len(case.scene.targets) == 1:
-            echo = measure_echo(clean_channels, case.scene.targets[0])
-            report["echo_expected_us"] = echo.expected_s * 1e6
-            report["echo_measured_us"] = echo.measured_s * 1e6
-            report["echo_error_us"] = echo.error_s * 1e6
-        elif len(case.scene.targets) == 2:
-            report["resolution"] = two_target_resolution(image, case.scene.targets)
+        if experiment.analyze_interfaces:
+            report["interfaces"] = interface_metrics(image, case.scene)
+            save_material_maps(case.scene, case_output)
+        else:
+            report.update(localization_metrics(image, case.scene.targets))
+            if len(case.scene.targets) == 1:
+                echo = measure_echo(clean_channels, case.scene.targets[0])
+                report["echo_expected_us"] = echo.expected_s * 1e6
+                report["echo_measured_us"] = echo.measured_s * 1e6
+                report["echo_error_us"] = echo.error_s * 1e6
+            elif len(case.scene.targets) == 2:
+                report["resolution"] = two_target_resolution(image, case.scene.targets)
         np.savez_compressed(
             case_output / "envelope.npz", envelope=image.envelope, x_m=image.x_m, z_m=image.z_m,
         )
         save_image(
             image, case_output / "bmode.png",
             title=f"{experiment.title} — {case.name}", targets=case.scene.targets,
+            structure=case.scene if experiment.analyze_interfaces else None,
         )
         (case_output / "metrics.json").write_text(
             json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
