@@ -1,0 +1,23 @@
+{
+  "title": "Circular acoustic scatterers",
+  "analyze_interfaces": true,
+  "cases": [
+    {"name": "radius_0p30mm", "scene": {"spacing_m": 0.0003, "targets": [
+      {"name": "small disk", "x_m": 0.0, "radius_m": 0.0003}
+    ]}},
+    {"name": "radius_0p60mm", "scene": {"spacing_m": 0.0003, "targets": [
+      {"name": "medium disk", "x_m": 0.0, "radius_m": 0.0006}
+    ]}},
+    {"name": "radius_1p20mm", "scene": {"spacing_m": 0.0003, "targets": [
+      {"name": "large disk", "x_m": 0.0, "radius_m": 0.0012}
+    ]}},
+    {"name": "weaker_contrast", "scene": {"spacing_m": 0.0003, "targets": [
+      {"name": "weak disk", "x_m": 0.0, "radius_m": 0.0006, "density_kg_m3": 1040.0}
+    ]}},
+    {"name": "three_disks", "scene": {"spacing_m": 0.0003, "targets": [
+      {"name": "upper left disk", "x_m": -0.003, "z_m": 0.0105, "radius_m": 0.0006},
+      {"name": "right disk", "x_m": 0.0024, "z_m": 0.0126, "radius_m": 0.0009, "density_kg_m3": 930.0},
+      {"name": "deep disk", "x_m": 0.0, "z_m": 0.015, "radius_m": 0.0012, "density_kg_m3": 1200.0}
+    ]}}
+  ]
+}
