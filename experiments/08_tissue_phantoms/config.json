@@ -1,0 +1,23 @@
+{
+  "title": "Synthetic soft-tissue cross-sections",
+  "analyze_interfaces": true,
+  "cases": [
+    {"name": "curved_fat_fascia_muscle", "scene": {"spacing_m": 0.0003, "targets": [], "layers": [
+      {"name": "fat-like tissue", "depth_m": 0.0084, "sound_speed_m_s": 1460.0, "density_kg_m3": 950.0},
+      {"name": "curved fascia", "depth_m": 0.0105, "curvature_m_inv": 16.0, "sound_speed_m_s": 1610.0, "density_kg_m3": 1090.0},
+      {"name": "muscle-like tissue", "depth_m": 0.0111, "curvature_m_inv": 16.0, "sound_speed_m_s": 1570.0, "density_kg_m3": 1050.0}
+    ]}},
+    {"name": "vessel_wall_and_lumen", "scene": {"spacing_m": 0.0003, "layers": [
+      {"name": "muscle-like tissue", "depth_m": 0.0093, "sound_speed_m_s": 1570.0, "density_kg_m3": 1050.0}
+    ], "targets": [
+      {"name": "outer vessel wall", "x_m": 0.0018, "z_m": 0.0138, "radius_m": 0.0018, "sound_speed_m_s": 1620.0, "density_kg_m3": 1100.0},
+      {"name": "lumen boundary", "x_m": 0.0018, "z_m": 0.0138, "radius_m": 0.0012, "sound_speed_m_s": 1540.0, "density_kg_m3": 1040.0}
+    ]}},
+    {"name": "fluid_cyst_in_layered_tissue", "scene": {"spacing_m": 0.0003, "layers": [
+      {"name": "fat-like tissue", "depth_m": 0.0084, "sound_speed_m_s": 1460.0, "density_kg_m3": 950.0},
+      {"name": "muscle-like tissue", "depth_m": 0.0108, "curvature_m_inv": 8.0, "sound_speed_m_s": 1570.0, "density_kg_m3": 1050.0}
+    ], "targets": [
+      {"name": "fluid-like cyst boundary", "x_m": -0.0024, "z_m": 0.0141, "radius_m": 0.0018, "sound_speed_m_s": 1500.0, "density_kg_m3": 1000.0}
+    ]}}
+  ]
+}
