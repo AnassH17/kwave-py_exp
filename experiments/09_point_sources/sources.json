@@ -1,0 +1,8 @@
+{
+  "title": "Monopole and dipole pressure sources",
+  "cases": [
+    {"name": "monopole"},
+    {"name": "lateral_dipole", "dipole_axis": "x"},
+    {"name": "axial_dipole", "dipole_axis": "z"}
+  ]
+}

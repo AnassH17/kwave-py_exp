@@ -8,6 +8,7 @@ from .config import load_experiment
 from .plotting import save_image
 from .reconstruction import reconstruct
 from .runner import run_experiment
+from .source_runner import run_sources
 
 
 def main() -> None:
@@ -37,12 +38,16 @@ def main() -> None:
     if args.command == "run":
         configs = [args.config]
     else:
-        configs = sorted(args.experiments.glob("*/config.json"))
+        configs = sorted([*args.experiments.glob("*/config.json"),
+                          *args.experiments.glob("*/sources.json")])
     if not configs:
         parser.error(f"No experiment configurations found in {args.experiments}.")
     for config in configs:
         output = args.out / config.parent.name
-        records = run_experiment(load_experiment(config), output)
+        if config.name == "sources.json":
+            records = run_sources(config, output)
+        else:
+            records = run_experiment(load_experiment(config), output)
         print(f"{config.parent.name}: {len(records)} case(s) → {output / 'summary.json'}")
 
 
