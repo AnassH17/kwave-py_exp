@@ -28,3 +28,20 @@ def test_crossing_layers_are_rejected():
     ))
     with pytest.raises(ValueError, match="ordered"):
         scene.material_maps(*scene.grid_axes())
+
+
+def test_interface_measurement_finds_nearby_peak_and_handles_cropped_depth():
+    from kwave_experiments.interfaces import interface_metrics
+    from kwave_experiments.reconstruction import Reconstruction
+
+    scene = Scene(targets=(), layers=(
+        Layer("top", 0.009, 1470, 950),
+        Layer("deep", 0.020, 1570, 1050),
+    ))
+    image = Reconstruction(
+        np.array([[0.1], [1.0], [0.2]]), np.array([0.0]), np.array([0.0085, 0.0091, 0.0095]),
+    )
+    first, deep = interface_metrics(image, scene)
+    assert first["peak_depth_mm"] == pytest.approx(9.1)
+    assert first["peak_relative_db"] == 0
+    assert deep["peak_depth_mm"] is None
