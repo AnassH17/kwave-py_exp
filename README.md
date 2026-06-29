@@ -64,3 +64,32 @@ per image, and wall times include Zea initialization or compilation where
 applicable.
 
 See the [reference CPU run](RESULTS.md) for measured values from the six experiments.
+
+## Circular scatterers, tissue phantoms, and point sources
+
+| Folder | Simulation | Outputs |
+| --- | --- | --- |
+| `07_circular_scatterers` | Three disk radii, a lower density contrast, and a scene with three disks | Zea acquisition and B-mode image, material maps, peak scattered pressure, and nearby interface peaks |
+| `08_tissue_phantoms` | Curved fat/fascia/muscle layers, a vessel wall and lumen, and a fluid-like cyst | The same pulse-echo outputs with the known material interfaces overlaid |
+| `09_point_sources` | A monopole and lateral and axial dipoles in a uniform medium | Signed pressure snapshot, 72 receiver traces, an angular amplitude plot, and opposite-side polarity |
+
+```bash
+python -m kwave_experiments run experiments/07_circular_scatterers/config.json
+python -m kwave_experiments run experiments/08_tissue_phantoms/config.json
+python -m kwave_experiments run experiments/09_point_sources/sources.json
+```
+
+The pulse-echo phantoms are synthetic 2D cross-sections with piecewise
+sound speed and density. k-Wave simulates propagation through the complete
+medium. Zea beamforms the scattered pressure using the configured nominal
+sound speed. Dashed lines on the image mark physical interfaces. Each reported
+interface peak is the strongest signal within a 0.6 mm depth window on that
+interface's vertical cut. Overlapping windows can pick the same peak, so the
+probe values describe local echoes rather than independent boundary detections.
+Display levels are normalized per image. The JSON also includes absolute
+simulated amplitudes for comparing the scatterer cases.
+
+The dipoles use two pressure sources driven in opposite phase, separated by
+0.4 mm. The plots use the pressure field at the end of the run and peak
+envelopes from the receiver ring. The source experiments follow the
+[k-Wave time-varying source examples](https://www.k-wave.org/documentation/k-wave_time_varying_source_problems.php).

@@ -54,7 +54,7 @@ def save_image(
     figure.savefig(path, dpi=150)
 
 
-def save_material_maps(scene: Scene, path: Path) -> None:
+def save_material_maps(scene: Scene, path: Path) -> tuple[float, float]:
     """Save both acoustic property arrays and a plot of the imaged region."""
     from matplotlib.backends.backend_agg import FigureCanvasAgg
     from matplotlib.figure import Figure
@@ -76,3 +76,4 @@ def save_material_maps(scene: Scene, path: Path) -> None:
         )
         figure.colorbar(grid, ax=axes, label=label)
     figure.savefig(path / "materials.png", dpi=150)
+    return float(speed.min()), float(speed.max())

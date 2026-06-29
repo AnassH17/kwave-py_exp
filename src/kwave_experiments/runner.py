@@ -56,7 +56,9 @@ def run_experiment(experiment: Experiment, output: Path) -> list[dict]:
         }
         if experiment.analyze_interfaces:
             report["interfaces"] = interface_metrics(image, case.scene)
-            save_material_maps(case.scene, case_output)
+            report["simulation_sound_speed_range_m_s"] = list(save_material_maps(case.scene, case_output))
+            report["peak_scattered_pressure_pa"] = float(np.max(abs(channels.pressure)))
+            report["peak_reconstructed_envelope"] = float(image.envelope.max())
         else:
             report.update(localization_metrics(image, case.scene.targets))
             if len(case.scene.targets) == 1:
