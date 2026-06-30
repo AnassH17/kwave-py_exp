@@ -16,3 +16,19 @@ The run used one white-noise realization per SNR and a single synthetic probe
 and target geometry. The reported resolution and localization values describe
 this setup. Generated pressure records, plots, and per-case metrics are
 reproducible with the commands in the [README](README.md).
+
+## June extension
+
+The additional CPU run completed 11 cases using the same k-Wave and Zea
+versions. Eight cases simulated pulse echoes from structures and three
+simulated waves emitted by standalone sources.
+
+| Experiment | Observation |
+| --- | --- |
+| Circular scatterers | At 0.30 mm grid spacing, disk radii of 0.30, 0.60, and 1.20 mm produced peak scattered pressures of 5.88, 4.43, and 7.77 mPa. Reducing the density of the 0.60 mm disk from 1150 to 1040 kg/m³ lowered its peak from 4.43 to 1.23 mPa. The three-disk image includes separate overlays and nearby echo measurements for each disk. |
+| Tissue phantoms | In the cyst case, the front and back boundaries at 12.30 and 15.90 mm had nearby vertical-cut peaks at 12.60 and 15.72 mm. The fascia and muscle search windows shared a peak at 10.80 mm. The narrow vessel wall windows also shared peaks with the adjacent lumen. |
+| Point sources | Monopole peak amplitudes varied by 0.106 dB around the ring, with opposite receivers in phase. Both 0.40 mm dipoles reversed polarity across the source and produced perpendicular nulls at the numerical reporting floor. |
+
+The scatterer numbers are for a fixed synthetic drive and grid. The tissue
+phantoms are idealized cross-sections with prescribed acoustic properties. The
+local peak measurements use the interface windows described in the [README](README.md#circular-scatterers-tissue-phantoms-and-point-sources).
